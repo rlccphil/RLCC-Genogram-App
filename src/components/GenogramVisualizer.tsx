@@ -16,6 +16,14 @@ const GenogramVisualizer: React.FC<GenogramVisualizerProps> = ({ members, relati
     const width = 800;
     const height = 600;
 
+    // Clone data to avoid mutating state and map personA/personB to source/target
+    const nodes = members.map(d => ({ ...d }));
+    const links = relationships.map(d => ({
+      ...d,
+      source: d.personA,
+      target: d.personB
+    }));
+
     const svg = d3.select(svgRef.current);
     svg.selectAll('*').remove();
 
@@ -31,8 +39,8 @@ const GenogramVisualizer: React.FC<GenogramVisualizerProps> = ({ members, relati
     svg.call(zoom);
 
     // Simulation
-    const simulation = d3.forceSimulation<any>(members)
-      .force('link', d3.forceLink<any, any>(relationships)
+    const simulation = d3.forceSimulation<any>(nodes)
+      .force('link', d3.forceLink<any, any>(links)
         .id(d => d.id)
         .distance(100))
       .force('charge', d3.forceManyBody().strength(-300))
@@ -42,7 +50,7 @@ const GenogramVisualizer: React.FC<GenogramVisualizerProps> = ({ members, relati
     // Links
     const link = g.append('g')
       .selectAll('line')
-      .data(relationships)
+      .data(links)
       .enter()
       .append('line')
       .attr('stroke', d => {
@@ -61,7 +69,7 @@ const GenogramVisualizer: React.FC<GenogramVisualizerProps> = ({ members, relati
     // Nodes
     const node = g.append('g')
       .selectAll('g')
-      .data(members)
+      .data(nodes)
       .enter()
       .append('g')
       .call(d3.drag<any, any>()
